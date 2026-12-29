@@ -1,35 +1,32 @@
-import { TestBed, async } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { TestBed } from '@angular/core/testing';
+import { RouterModule } from '@angular/router';
+import { of } from 'rxjs';
 import { AppComponent } from './app.component';
+import { HttpService } from './services/http/http.service';
 
 describe('AppComponent', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule
-      ],
-      declarations: [
-        AppComponent
-      ],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [RouterModule.forRoot([])],
+      declarations: [AppComponent],
+      providers: [{ provide: HttpService, useValue: { get: () => of('Hello from server') } }],
     }).compileComponents();
-  }));
+  });
 
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
   it(`should have as title 'fake-client'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual('fake-client');
+    expect(fixture.componentInstance.title).toEqual('fake-client');
   });
 
-  it('should render title', () => {
+  it('should render the server response', async () => {
     const fixture = TestBed.createComponent(AppComponent);
+    await fixture.whenStable();
     fixture.detectChanges();
-    const compiled = fixture.debugElement.nativeElement;
-    expect(compiled.querySelector('.content span').textContent).toContain('fake-client app is running!');
+    expect(fixture.nativeElement.textContent).toContain('Hello from server');
   });
 });

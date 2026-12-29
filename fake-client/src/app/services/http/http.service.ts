@@ -40,7 +40,7 @@ export class HttpService {
       }),
       catchError(err => {
         this.globalService.removeRequest(params[0], type);
-        return throwError(err);
+        return throwError(() => err);
       })
     );
   }
