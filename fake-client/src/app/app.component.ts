@@ -1,25 +1,20 @@
-import { Component } from "@angular/core";
+import { Component, signal } from "@angular/core";
+import { firstValueFrom } from "rxjs";
 import { HttpService } from "./services/http/http.service";
 
 @Component({
   selector: "app-root",
+  standalone: false,
   templateUrl: "./app.component.html",
-  styleUrls: ["./app.component.scss"]
+  styleUrl: "./app.component.scss"
 })
 export class AppComponent {
   title = "fake-client";
-  body = "loading";
+  body = signal("loading");
 
   constructor(private http: HttpService) {
-    this.http
-      .get("/", { responseType: "text" })
-      .toPromise()
-      .then(response => {
-        this.body = response;
-      })
-      .catch(e => {
-        debugger;
-        console.error(e);
-      });
+    firstValueFrom(this.http.get("/", { responseType: "text" }))
+      .then(response => this.body.set(response))
+      .catch(e => console.error(e));
   }
 }
